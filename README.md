@@ -42,3 +42,6 @@ CREATE TABLE appointments (
 );
 ```
 For MySQL, replace the id line with `id INT AUTO_INCREMENT PRIMARY KEY`.
+
+## Screenshot
+![Clinic triage dashboard](clinic-triage-webpage.png)
