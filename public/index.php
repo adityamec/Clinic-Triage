@@ -27,8 +27,19 @@ function e(string|int|float $value): string
     return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
 }
 
-// PHP 8.4: call a method on "new" without extra parentheses.
+// Build the repository and hand it the shared database connection.
 $repo = new AppointmentRepository(Database::getInstance()->pdo());
+
+/** "450.5" -> 45050 paise, using only integers. Returns null if invalid. */
+function toPaise(string $rupees): ?int
+{
+    // Up to 7 digits, then optionally a dot and 1 or 2 digits.
+    if (!preg_match('/^(\d{1,7})(?:\.(\d{1,2}))?$/D', $rupees, $m)) {
+        return null;
+    }
+    $paise = (int) $m[1] * 100 + (int) str_pad($m[2] ?? '', 2, '0');
+    return $paise <= 100000000 ? $paise : null; // limit: 10,00,000 rupees
+}
 
 // ---------- POST: change data, then redirect (Post/Redirect/Get) ----------
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -46,8 +57,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 ['options' => ['min_range' => 0, 'max_range' => 120]]);
             $department = Department::tryFrom(input($_POST, 'department')); // null if not allowed
             $priority = Priority::tryFrom(input($_POST, 'priority'));
-            $fee = filter_var(input($_POST, 'fee'), FILTER_VALIDATE_FLOAT,
-                ['options' => ['min_range' => 0, 'max_range' => 1000000]]);
+            $feePaise = toPaise(input($_POST, 'fee'));
             $date = input($_POST, 'visit_date');
             $parsed = DateTimeImmutable::createFromFormat('!Y-m-d', $date);
 
@@ -59,7 +69,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if ($age === false) $errors[] = 'Age must be a whole number from 0 to 120.';
             if ($department === null) $errors[] = 'Choose a department.';
             if ($priority === null) $errors[] = 'Choose a priority.';
-            if ($fee === false) $errors[] = 'Fee must be a number from 0 to 1000000.';
+            if ($feePaise === null) $errors[] = 'Fee must be 0 to 1000000, with at most 2 decimals.';
             // Comparing back rejects impossible dates such as 2026-02-31.
             if (!$parsed || $parsed->format('Y-m-d') !== $date) $errors[] = 'Enter a valid visit date.';
 
@@ -67,7 +77,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $_SESSION['errors'] = $errors;
                 $_SESSION['old'] = $_POST;
             } else {
-                $repo->create($name, $age, $department, $priority, $fee, $date);
+                $repo->create($name, $age, $department, $priority, $feePaise, $date);
                 $_SESSION['message'] = 'Appointment created.';
             }
             break;

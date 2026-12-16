@@ -58,21 +58,21 @@ final class Database
             age INTEGER NOT NULL CHECK (age BETWEEN 0 AND 120),
             department VARCHAR(30) NOT NULL,
             priority VARCHAR(10) NOT NULL,
-            consultation_fee DECIMAL(10,2) NOT NULL CHECK (consultation_fee >= 0),
+            fee_paise INTEGER NOT NULL CHECK (fee_paise >= 0),
             visit_date DATE NOT NULL,
             status VARCHAR(10) NOT NULL DEFAULT 'Waiting'
         )");
 
         $insert = $this->pdo->prepare('INSERT INTO appointments
-            (patient_name, age, department, priority, consultation_fee, visit_date, status)
+            (patient_name, age, department, priority, fee_paise, visit_date, status)
             VALUES (?, ?, ?, ?, ?, ?, ?)');
         $today = date('Y-m-d');
         $samples = [
-            ['Sathiamurthi', 34, 'General Medicine', 'Normal', 400, $today, 'Waiting'],
-            ['Sankar', 67, 'Cardiology', 'Critical', 1200, $today, 'Waiting'],
-            ['Narasimhan', 8, 'Pediatrics', 'Urgent', 500, $today, 'Waiting'],
-            ['Priya', 45, 'Orthopedics', 'Normal', 700, $today, 'Completed'],
-            ['Sampoornam', 59, 'Cardiology', 'Urgent', 1100, $today, 'Completed'],
+            ['Sathiamurthi', 34, 'General Medicine', 'Normal', 40000, $today, 'Waiting'],
+            ['Sankar', 67, 'Cardiology', 'Critical', 120000, $today, 'Waiting'],
+            ['Narasimhan', 8, 'Pediatrics', 'Urgent', 50000, $today, 'Waiting'],
+            ['Priya', 45, 'Orthopedics', 'Normal', 70000, $today, 'Completed'],
+            ['Sampoornam', 59, 'Cardiology', 'Urgent', 110000, $today, 'Completed'],
         ];
         foreach ($samples as $row) {
             $insert->execute($row);

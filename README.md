@@ -26,7 +26,7 @@ To reset it, stop the server and delete `database/clinic.sqlite`.
 
 ## Limitations
 Learning project: no login, roles, pagination or audit log. Do not store real patient data.
-Money is handled as a float for simplicity; production code should use integer paise or a decimal type.
+Fees are stored as integer paise (450.50 is saved as 45050) to avoid floating-point rounding errors.
 
 ## Schema (SQLite)
 ```sql
@@ -36,7 +36,7 @@ CREATE TABLE appointments (
   age INTEGER NOT NULL CHECK (age BETWEEN 0 AND 120),
   department VARCHAR(30) NOT NULL,
   priority VARCHAR(10) NOT NULL,
-  consultation_fee DECIMAL(10,2) NOT NULL CHECK (consultation_fee >= 0),
+  fee_paise INTEGER NOT NULL CHECK (fee_paise >= 0),
   visit_date DATE NOT NULL,
   status VARCHAR(10) NOT NULL DEFAULT 'Waiting'
 );

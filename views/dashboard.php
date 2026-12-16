@@ -5,7 +5,7 @@
 <div class="stats">
   <div class="card">Total patients <strong><?= e($stats['total']) ?></strong></div>
   <div class="card">Urgent or critical <strong><?= e(number_format($stats['urgentPercent'], 1)) ?>%</strong></div>
-  <div class="card">Average fee <strong><?= e(number_format($stats['avgFee'], 2)) ?></strong></div>
+  <div class="card">Average fee <strong><?= e(number_format($stats['avgFeePaise'] / 100, 2)) ?></strong></div>
   <div class="card">Busiest department <strong><?= e($stats['busiest']) ?></strong></div>
 </div>
 
@@ -60,7 +60,7 @@
         <td><?= e($a['age']) ?></td>
         <td><?= e($a['department']) ?></td>
         <td><?= e($a['priority']) ?></td>
-        <td><?= e(number_format((float) $a['consultation_fee'], 2)) ?></td>
+        <td><?= e(number_format($a['fee_paise'] / 100, 2)) ?></td>
         <td><?= e($a['visit_date']) ?></td>
         <td><?= e($a['status']) ?></td>
         <td>

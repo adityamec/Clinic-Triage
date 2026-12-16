@@ -9,13 +9,13 @@ final class AppointmentRepository
 
     public function create(
         string $name, int $age, Department $department,
-        Priority $priority, float $fee, string $visitDate,
+        Priority $priority, int $feePaise, string $visitDate,
     ): void {
         $stmt = $this->pdo->prepare('INSERT INTO appointments
-            (patient_name, age, department, priority, consultation_fee, visit_date, status)
+            (patient_name, age, department, priority, fee_paise, visit_date, status)
             VALUES (?, ?, ?, ?, ?, ?, ?)');
         $stmt->execute([$name, $age, $department->value, $priority->value,
-            $fee, $visitDate, Status::Waiting->value]);
+            $feePaise, $visitDate, Status::Waiting->value]);
     }
 
     /**
@@ -55,11 +55,11 @@ final class AppointmentRepository
         $this->pdo->prepare('DELETE FROM appointments WHERE id = ?')->execute([$id]);
     }
 
-    /** @return array{total:int, urgentPercent:float, avgFee:float, busiest:string} */
+    /** @return array{total:int, urgentPercent:float, avgFeePaise:int, busiest:string} */
     public function analytics(): array
     {
         $stmt = $this->pdo->prepare("SELECT COUNT(*) AS total,
-            AVG(consultation_fee) AS avg_fee,
+            AVG(fee_paise) AS avg_fee,
             SUM(CASE WHEN priority IN ('Urgent', 'Critical') THEN 1 ELSE 0 END) AS urgent
             FROM appointments");
         $stmt->execute();
@@ -74,7 +74,8 @@ final class AppointmentRepository
         return [
             'total' => $total,
             'urgentPercent' => $total > 0 ? 100 * (int) $row['urgent'] / $total : 0.0,
-            'avgFee' => (float) $row['avg_fee'],
+            // The average can have a fraction, so round to whole paise (NULL becomes 0).
+            'avgFeePaise' => (int) round((float) $row['avg_fee']),
             'busiest' => (string) ($top->fetchColumn() ?: 'None yet'),
         ];
     }
