@@ -68,11 +68,11 @@ final class Database
             VALUES (?, ?, ?, ?, ?, ?, ?)');
         $today = date('Y-m-d');
         $samples = [
-            ['Ananya Nair', 34, 'General Medicine', 'Normal', 400, $today, 'Waiting'],
-            ['Joseph Mathew', 67, 'Cardiology', 'Critical', 1200, $today, 'Waiting'],
-            ['Fathima Rahman', 8, 'Pediatrics', 'Urgent', 500, $today, 'Waiting'],
-            ['David Wilson', 45, 'Orthopedics', 'Normal', 700, $today, 'Completed'],
-            ['Meera Iyer', 59, 'Cardiology', 'Urgent', 1100, $today, 'Completed'],
+            ['Sathiamurthi', 34, 'General Medicine', 'Normal', 400, $today, 'Waiting'],
+            ['Sankar', 67, 'Cardiology', 'Critical', 1200, $today, 'Waiting'],
+            ['Narasimhan', 8, 'Pediatrics', 'Urgent', 500, $today, 'Waiting'],
+            ['Priya', 45, 'Orthopedics', 'Normal', 700, $today, 'Completed'],
+            ['Sampoornam', 59, 'Cardiology', 'Urgent', 1100, $today, 'Completed'],
         ];
         foreach ($samples as $row) {
             $insert->execute($row);
